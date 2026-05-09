@@ -1,0 +1,98 @@
+------------------------------------------------------------------------
+
+title: "Union_catalogos" output: html_document date: "2024-02-12"
+
+```{r}
+
+library(openxlsx)
+Actual_y_no_actual <- read.xlsx("C:/Users/Lucero/Dropbox/CENOTEANDO_IvonneTrejoVentura_Tesis/Docs_Tesis/actual_y_no_actual.xlsx")
+
+Catalogo_Unificado_cenotes<-read.xlsx("C:/Users/Lucero/Dropbox/CENOTEANDO_IvonneTrejoVentura_Tesis/Docs_Tesis/Catalogo_Unificado_Cenotes_CENOTEANDO.xlsx")
+
+colnames(Catalogo_Unificado_cenotes) <- Catalogo_Unificado_cenotes[1,]
+Catalogo_Unificado_cenotes <- Catalogo_Unificado_cenotes[-1,]
+
+Actual_y_no_actual$Municipio
+
+#Cambiar columna Municipio de minusculas a mayusculas en el documento Catalogo_unificado_cenotes...
+library(stringr)
+
+Catalogo_Unificado_cenotes$Municipio <- str_to_upper(Catalogo_Unificado_cenotes$Municipio)
+
+Actual_y_no_actual$Municipio <- str_to_upper(Actual_y_no_actual$Municipio)
+
+# Unir las columnas "cenote" y "Municipio" en una nueva columna llamada "nueva_columna" para Catalogos_ unificado_cenotes 
+Catalogo_Unificado_cenotes$cenote_municipio <- paste(Catalogo_Unificado_cenotes$Nombre_Cenote, Catalogo_Unificado_cenotes$Municipio, sep = ", ")
+print(Catalogo_Unificado_cenotes)
+
+# Unir las columnas "cenote" y "Municipio" en una nueva columna llamada "nueva_columna" para Acutal y no actual 
+Actual_y_no_actual$cenote_municipio <- paste(Actual_y_no_actual$Cenote, Actual_y_no_actual$Municipio, sep = ", ")
+print(Actual_y_no_actual)
+
+x <- unique(Actual_y_no_actual$cenote_municipio)
+
+#Eliminar duplicados del documento actual y no actual de la columna cenote_municipio
+valores_unicos <- unique(Actual_y_no_actual$cenote_municipio)
+
+# Crear la tabla directamente
+tabla_cenotes <- data.frame(cenote_municipio = x)
+ 
+lista_cenotes_codigos <- Catalogo_Unificado_cenotes[, c("No. Cenote", "cenote_municipio" )]
+
+
+# Combinar las listas basadas en el nombre de los cenotes
+lista_combinada <- merge(tabla_cenotes, lista_cenotes_codigos, by = "cenote_municipio", all.x = TRUE)
+
+write.xlsx(lista_combinada,"C:/Users/Lucero/Dropbox/CENOTEANDO_IvonneTrejoVentura_Tesis/Docs_Tesis/ID_cenotes.xlsx", rowNames = FALSE)
+
+#Estoy separando la columna de cenotes de R y quitandole los repetidos. 
+# 1. Separar la columna 'cenote'
+columna_cenotes <- Actual_y_no_actual$Cenote
+
+# 2. Quitar los nombres repetidos
+cenotes_sinrepeticiones <- unique(columna_cenotes)
+
+# Convertir el vector de nombres únicos en un data frame
+cenotes_sinrepeticiones_df <- data.frame(Nombres = cenotes_sinrepeticiones)
+
+# Mostrar el data frame como una tabla
+print(cenotes_sinrepeticiones_df)
+
+write.xlsx(lista_combinada,"C:/Users/Lucero/Dropbox/CENOTEANDO_IvonneTrejoVentura_Tesis/Docs_Tesis/cenotes_sinrepeticiones_df.xlsx", rowNames = FALSE)
+
+# Quiero unir el documento ID_cenotes con cenotes sin repeticiones 
+
+ID_cenotes <- read.xlsx("C:/Users/Lucero/Dropbox/CENOTEANDO_IvonneTrejoVentura_Tesis/Docs_Tesis/ID_cenotes.xlsx")
+
+#Sacar dos columnas de R y quitar repeticiones 
+
+# Paso 1: Leer el documento en R
+Actual_y_no_actual <- read.xlsx("C:/Users/Lucero/Dropbox/CENOTEANDO_IvonneTrejoVentura_Tesis/Docs_Tesis/actual_y_no_actual.xlsx")
+
+# Paso 2: Seleccionar las dos columnas que deseas
+cenote_municipio <- Actual_y_no_actual[, c("Cenote", "Municipio")]
+
+# Paso 3: Quitar los valores repetidos
+sin_columnas_repetidas <- unique(cenote_municipio)
+
+# Escribir la tabla en un archivo Excel
+write.xlsx(sin_columnas_repetidas, "tabla_cenote_municipio.xlsx", rowNames = FALSE)
+
+#Sacar 4 columnas del documento "Actual y no actual" y quitar repeticiones 
+
+# Paso 1: Leer el documento original en R
+Actual_y_no_actual <- read.xlsx("C:/Users/Lucero/Dropbox/CENOTEANDO_IvonneTrejoVentura_Tesis/Docs_Tesis/actual_y_no_actual.xlsx")
+
+# Paso 2: Seleccionar las cuatro columnas deseadas
+columnas_seleccionadas <- Actual_y_no_actual[, c("Municipio", "Cenote", "Longitud", "Latitud")]
+
+# Paso 3: Quitar las filas duplicadas
+datos_sin_repeticiones <- unique(columnas_seleccionadas)
+
+# Paso 4: Guardar el resultado en un nuevo archivo CSV
+write.xlsx(datos_sin_repeticiones, "datos_sin_repeticiones.xlsx", rowNames = FALSE)
+
+```{r}
+
+```{r}
+
